@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#191a18" media="(prefers-color-scheme:dark)">
+<title>오늘의 대본</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f6f4ef;--ink:#23221f;--sub:#67635a;--line:#d9d4c8;--card:#fff;--on:#1f5c4d;--onink:#fff;--hl:#ffe071;--hlink:#23221f}
+@media(prefers-color-scheme:dark){:root{--bg:#191a18;--ink:#efede6;--sub:#aaa598;--line:#3a3b37;--card:#242522;--on:#8fd0bd;--onink:#10231e;--hl:#e9c94f;--hlink:#1b1a15}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(130px + env(safe-area-inset-bottom))}
+h1{font-size:24px;line-height:1.3;margin:6px 0 8px}h2{font-size:18px;margin:28px 0 8px}p{margin:0 0 12px}
+button,.btn{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:8px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:600}
+.link{background:none;border:0;padding:8px 0;color:var(--on);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+input,textarea,select{font:inherit;width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px}
+nav button{padding:6px 4px;font-size:16px}nav button[aria-selected=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:600}
+.where{margin:8px 0 14px}.where b{display:block;font-size:19px;line-height:1.35}.where span{color:var(--sub);font-size:15px;display:block}
+.guide{color:var(--sub);font-size:15px;margin:0 0 14px}
+.s{margin:0 0 14px;font-size:19px;line-height:1.6;word-break:normal}
+.big .s{font-size:23px;line-height:1.65;margin-bottom:18px}
+.s b{display:block;font-size:14px;line-height:1.3;color:var(--sub);font-weight:600}
+.s i,.act{color:var(--sub);font-style:italic;font-size:.82em}
+.act{font-size:15px;margin:0 0 14px;word-break:normal}.scene{font-size:15px;line-height:1.5;margin:22px 0 14px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--on) 10%,var(--bg));word-break:normal}
+.past{opacity:.78}.past .s{font-size:16px;margin-bottom:8px}.past .s b{display:inline;margin-right:6px}
+.cap{color:var(--sub);font-size:14px;margin:0 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.now{border-top:3px solid var(--on);padding-top:14px;margin-top:14px}.now+.past{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.w{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
+.w.on{background:var(--hl);color:var(--hlink);padding:2px 3px;margin:0 -3px}.w.ok{background:none;color:inherit;text-decoration:underline 2px var(--on);text-underline-offset:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:648px;margin:0 auto;display:flex;gap:10px;align-items:center}.bar .main{flex:1}
+.dots{display:flex;gap:5px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--on)}.dots i.f{background:var(--on)}
+#sheet{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgb(0 0 0/.18)}
+#sheet>div{max-width:648px;margin:0 auto;display:grid;gap:10px}
+#sheet .top{display:flex;align-items:center;justify-content:space-between;gap:10px}#sheet .top b{font-size:28px;line-height:1.2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{color:var(--sub);font-size:15px}
+.item{padding:14px 0;border-top:1px solid var(--line)}.item>b{font-size:22px;background:var(--hl);color:var(--hlink);border-radius:4px;padding:1px 6px}.item.done>b{background:none;color:inherit;padding:0}
+.item p{margin:8px 0;font-size:16px;word-break:normal}.item .m{color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#msg{position:fixed;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top));z-index:6;text-align:center;pointer-events:none}#msg span{display:inline-block;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:16px}
+ol{padding-left:1.3em;margin:0 0 16px}li{margin-bottom:10px}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sub)}details .row{margin-bottom:12px}
+@media(max-width:360px){nav button{font-size:15px}.big .s{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<section id="setup" hidden>
+<h1>오늘의 대본</h1>
+<p>프렌즈 대본을 하루 한 장씩 따라 하고, 발음이 안 되는 단어를 표시하는 곳이에요. 처음 한 번만 대본 파일을 넣으면 돼요.</p>
+<ol>
+<li>아래 버튼으로 대본 묶음을 받아요. 2MB쯤 돼요.<br><a class="btn" id="getzip" href="https://www.friends-tv.org/transcripts.zip">대본 묶음 받기</a></li>
+<li>받은 파일 <b>transcripts.zip</b>을 골라요. 압축은 풀지 않아도 돼요.<br><button class="main" id="pick">받은 파일 고르기</button></li>
+</ol>
+<p class="guide" id="setmsg" role="status">대본과 표시한 단어는 이 폰에만 저장돼요.</p>
+</section>
+<input type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed" hidden aria-label="대본 묶음 파일">
+<input type="file" id="restore" accept=".json,application/json" hidden aria-label="백업 파일">
+<section id="app" hidden>
+<nav role="tablist"><button role="tab" id="t-follow">따라 하기</button><button role="tab" id="t-sound">발음 연습</button><button role="tab" id="t-words">안 되는 단어</button></nav>
+<div id="view"></div>
+<details id="more"><summary>다른 화 고르기 · 백업</summary>
+<div class="two"><div><label for="ep">화</label><select id="ep"></select></div><div><label for="po">진도</label><select id="po"></select></div></div>
+<p></p><div class="row"><button id="go">이 진도로 가기</button></div>
+<div class="row"><button id="save">백업 파일 저장</button><button id="load">백업 불러오기</button></div>
+<p class="guide">표시한 단어와 메모, 진도만 저장해요. 폰을 바꾸면 대본 묶음은 다시 골라야 해요.</p>
+</details>
+</section>
+</main>
+<div class="bar" id="bar" hidden><div></div></div>
+<div id="sheet" role="dialog" aria-labelledby="sw" hidden><div>
+<div class="top"><b id="sw" lang="en"></b><button id="close">닫기</button></div>
+<label for="memo">메모 (안 써도 돼요)</label><textarea id="memo" rows="2" placeholder="예: r이 자꾸 ㄹ로 나와요"></textarea>
+<a class="btn main" id="gpt">복사하고 지피티 열기</a>
+<div class="two"><button id="ok">이제 돼요</button><button id="unmark">표시 지우기</button></div>
+<a class="link" id="gptweb" target="_blank" rel="noopener">앱이 안 열리면 웹으로 열기</a>
+</div></div>
+<div id="msg" role="status"></div>
+<script src="parse.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GPT='chatgpt.com/g/g-p-6b31f791a27481918f9ca1062b9eea1f/project',WEB='https://'+GPT;
+// 안드로이드는 앱을 지정해서 열고(앱이 없으면 웹), 아이폰은 같은 주소를 누르면 앱이 받는다
+const APP=/Android/i.test(navigator.userAgent)?`intent://${GPT}#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=${encodeURIComponent(WEB)};end`:WEB;
+const KEY='script.v1',REPS=5;
+let S={ep:'101',i:0,reps:{},para:{},done:null,marks:[]},eps=null,E=null,P=[],tab='follow',open=null,timer;
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{say('저장하지 못했어요. 브라우저의 비공개 모드를 꺼 주세요.')}};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const say=t=>{$('msg').innerHTML=`<span>${esc(t)}</span>`;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',2600)};
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('script',1);r.onupgradeneeded=()=>r.result.createObjectStore('eps');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(mode,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('eps',mode),q=f(t.objectStore('eps'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})};
+const epName=(s,e,t)=>`시즌 ${s}의 ${e}화`;
+
+async function importZip(file){
+  $('setmsg').textContent='대본을 정리하고 있어요…';
+  try{
+    if(typeof DecompressionStream==='undefined')throw Error('old');
+    const list=(await Script.unzip(await file.arrayBuffer())).map(f=>{const n=Script.epId(f.name);if(!n)return;const x=Script.parseEpisode(f.html,f.name);return x.lines.length>30?{id:String(n.s*100+n.e),...n,...x}:null}).filter(Boolean).sort((a,b)=>a.id-b.id);
+    if(!list.length)throw Error('empty');
+    await tx('readwrite',o=>{o.clear();list.forEach(x=>o.put(x,x.id));return o.put(list.map(({id,s,e,title})=>({id,s,e,title})),'index')});
+    navigator.storage?.persist?.().catch(()=>{});
+    await boot();say(`${list.length}편을 넣었어요`);
+  }catch(e){$('setmsg').textContent=e.message==='old'?'이 브라우저가 오래돼서 파일을 열 수 없어요. 브라우저를 업데이트해 주세요.':'이 파일에서는 대본을 찾지 못했어요. transcripts.zip을 골랐는지 확인해 주세요.'}
+}
+async function loadEp(id){E=await tx('readonly',o=>o.get(id));P=Script.portions(E.lines)}
+async function next(){if(S.i+1<P.length)S.i++;else{const k=eps.findIndex(x=>x.id===S.ep);if(!eps[k+1])return false;S.ep=eps[k+1].id;S.i=0;await loadEp(S.ep)}S.done=null;save();return true}
+async function boot(){
+  try{eps=await tx('readonly',o=>o.get('index'))}catch{eps=null}
+  $('setup').hidden=!!eps;$('app').hidden=!eps;$('bar').hidden=!eps;if(!eps)return;
+  if(!eps.some(x=>x.id===S.ep)){S.ep=eps[0].id;S.i=0}
+  await loadEp(S.ep);S.i=Math.min(S.i,P.length-1);
+  if(S.done&&S.done!==today())await next();
+  $('ep').innerHTML=eps.map(x=>`<option value="${x.id}">${x.s}-${x.e} ${esc(x.title.replace(/^The (One|Last One)( with| where)?/i,m=>/last/i.test(m)?m:'').trim()||x.title)}</option>`).join('');
+  render();
+}
+const pid=()=>S.ep+'/'+S.i;
+const markAt=(l,w)=>S.marks.find(m=>m.ep===S.ep&&m.l===l&&m.n===w);
+function line(l,n,tap=true){
+  if(l.k==='scene')return`<p class="scene" lang="en">${esc(l.t)}</p>`;
+  if(l.k!=='say')return`<p class="act" lang="en">(${esc(l.t)})</p>`;
+  let c=0;const body=l.t.split(/(\([^)]*\))/).map(p=>p.startsWith('(')?`<i>${esc(p)}</i>`:p.split(/([A-Za-z][A-Za-z'’]*)/).map((x,i)=>{if(i%2===0)return esc(x);const k=c++;if(!tap)return esc(x);const m=markAt(n,k);return`<span class="w${m?m.ok?' ok':' on':''}" data-l="${n}" data-n="${k}">${esc(x)}</span>`}).join('')).join('');
+  return`<p class="s" lang="en"><b>${esc(l.w)}</b>${body}</p>`;
+}
+const range=(a,b,tap)=>E.lines.slice(a,b).map((l,i)=>line(l,a+i,tap)).join('');
+function whereBox(r,h){const w=Script.where(E.lines,r);
+  return`<h1>${h}</h1><div class="where"><b>${epName(E.s,E.e)}, ${w.from}~${w.to}분쯤</b><span>${w.scenes}개 장면 중 ${w.scene}번째 장면. 시간은 대사 양으로 어림했어요.</span><span lang="en">${esc(E.title)}</span></div>`}
+// 앞 대사는 같은 장면 안에서만 보여 준다. 장면 중간에서 시작하면 어디인지도 알려 준다
+function before(a,n){if(E.lines[a].k==='scene')return'';let s=a;while(s>0&&E.lines[s].k!=='scene')s--;
+  let b=a,c=0;while(b>s&&c<n){b--;if(E.lines[b].k==='say')c++}
+  return`<div class="past">${E.lines[s].k==='scene'&&s<b?line(E.lines[s],s):''}<p class="cap">바로 앞 대사</p>${range(b,a,false)}</div>`}
+function after(b,end,n){let e=b,c=0;while(e<end&&c<n){if(E.lines[e].k==='scene')break;if(E.lines[e].k==='say')c++;e++}return c?`<div class="past"><p class="cap" style="border:0;padding:0">바로 뒤 대사</p>${range(b,e,false)}</div>`:''}
+function render(top){
+  for(const t of['follow','sound','words'])$('t-'+t).setAttribute('aria-selected',t===tab);
+  const v=$('view'),bar=$('bar').firstElementChild,r=P[S.i],left=S.marks.filter(m=>!m.ok).length;
+  $('t-words').textContent='안 되는 단어'+(left?` ${left}`:'');$('bar').hidden=tab==='words';
+  if(tab==='follow'){
+    const n=S.reps[pid()]||0;
+    v.innerHTML=whereBox(r,'오늘 따라 할 진도')+`<p class="guide">그 장면을 틀고 들리는 대로 바로 따라 말해요. 발음이 이상한 단어는 눌러서 표시해요.</p>`+before(r[0],3)+`<div class="now" style="${E.lines[r[0]].k==='scene'?'border:0;padding:0':''}">${range(...r)}</div>`;
+    bar.innerHTML=`<span class="dots" role="img" aria-label="${REPS}번 중 ${n}번 했어요">${[...Array(REPS)].map((_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`+(n<REPS?`<button class="main" id="rep">${n+1}번째 따라 했어요</button>`:`<button class="main" id="tosound">발음 연습으로 가기</button>`)+(n?`<button id="undo">하나 빼기</button>`:'');
+  }else if(tab==='sound'){
+    const Q=Script.paras(E.lines,r),k=Math.min(S.para[pid()]||0,Q.length-1),q=Q[k];
+    v.innerHTML=whereBox(q,'오늘 발음 연습할 문단')+`<p class="guide">소리 내어 읽고, 가장 이상한 단어 하나를 눌러요.</p>`+(Q.length>1?`<div class="row"><span class="guide" style="margin:0">오늘 진도의 문단 ${Q.length}개 중 ${k+1}번째</span><button id="para">다음 문단으로 바꾸기</button></div>`:'')+before(q[0],3)+`<div class="now big">${range(...q)}</div>`+after(q[1],r[1],2);
+    bar.innerHTML=S.done===today()?`<span style="flex:1">오늘 연습 끝! 내일 열면 다음 진도가 나와요.</span><button id="more1">더 하기</button><button id="undone">취소</button>`:`<button class="main" id="fin">오늘 연습 끝내기</button>`;
+  }else{
+    const L=[...S.marks].reverse(),it=m=>{const x=eps.find(e=>e.id===m.ep);return`<div class="item${m.ok?' done':''}"><b lang="en">${esc(m.w)}</b><p lang="en">${esc(m.ctx)}</p>${m.memo?`<p>메모: ${esc(m.memo)}</p>`:''}<p class="m">${x?epName(x.s,x.e):''}</p><div class="row"><button data-open="${m.id}">${m.ok?'다시 보기':'연습하기'}</button><button data-ok="${m.id}">${m.ok?'아직 안 돼요':'이제 돼요'}</button></div></div>`};
+    const a=L.filter(m=>!m.ok),b=L.filter(m=>m.ok);
+    v.innerHTML=(a.length?`<h2>연습할 단어 ${a.length}개</h2>${a.map(it).join('')}`:`<h2>연습할 단어가 없어요</h2><p>대본에서 발음이 이상한 단어를 누르면 여기에 모여요.</p>`)+(b.length?`<h2>이제 되는 단어 ${b.length}개</h2>${b.map(it).join('')}`:'');
+  }
+  $('ep').value=S.ep;fillPo(S.ep,S.i);
+  if(top)scrollTo(0,0);
+}
+async function fillPo(id,i=0){const x=id===S.ep?E:await tx('readonly',o=>o.get(id)),p=id===S.ep?P:Script.portions(x.lines);$('po').innerHTML=p.map((r,k)=>{const w=Script.where(x.lines,r);return`<option value="${k}">${k+1}번째, ${w.from}~${w.to}분쯤</option>`}).join('');$('po').value=i}
+function openSheet(m){open=m;$('sw').textContent=m.w;$('memo').value=m.memo||'';$('ok').textContent=m.ok?'아직 안 돼요':'이제 돼요';$('gpt').href=APP;$('gptweb').href=WEB;$('gptweb').hidden=APP===WEB;$('sheet').hidden=false;$('bar').hidden=true}
+function closeSheet(){if(!open)return;open=null;$('sheet').hidden=true;render()}
+function copy(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,99);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();navigator.clipboard?.writeText(t).catch(()=>{});return ok}
+
+$('view').onclick=async e=>{
+  const t=e.target.closest('.w,button');if(!t)return;const d=t.dataset;
+  if(t.classList.contains('w')){const l=+d.l,n=+d.n;let m=markAt(l,n);
+    if(!m){m={id:Date.now().toString(36)+l+'-'+n,ep:S.ep,l,n,w:t.textContent.replace(/’/g,"'").replace(/'+$/,''),ctx:E.lines[l].t,memo:'',ok:false,at:today()};S.marks.push(m);save();render()}
+    openSheet(m);const el=document.querySelector(`.w[data-l="${l}"][data-n="${n}"]`),h=$('sheet').offsetHeight,r=el?.getBoundingClientRect();if(r&&r.bottom>innerHeight-h-20)scrollBy({top:r.bottom-(innerHeight-h-60)})}
+  else if(d.open)openSheet(S.marks.find(m=>m.id===d.open));
+  else if(d.ok){const m=S.marks.find(m=>m.id===d.ok);m.ok=!m.ok;save();render()}
+  else if(t.id==='para'){const Q=Script.paras(E.lines,P[S.i]);S.para[pid()]=((S.para[pid()]||0)+1)%Q.length;save();render(1)}
+};
+$('bar').onclick=async e=>{const b=e.target.closest('button')?.id,k=pid();if(!b)return;
+  if(b==='rep')S.reps[k]=Math.min(REPS,(S.reps[k]||0)+1);
+  if(b==='undo')S.reps[k]=Math.max(0,(S.reps[k]||0)-1);
+  if(b==='fin')S.done=today();if(b==='undone')S.done=null;
+  if(b==='tosound')tab='sound';
+  if(b==='more1'){if(!await next())return say('마지막 화까지 다 했어요');tab='follow'}
+  save();render(b==='tosound'||b==='more1'||b==='rep')};
+for(const t of['follow','sound','words'])$('t-'+t).onclick=()=>{tab=t;render(1)};
+$('gpt').onclick=()=>{copy(open.w);say(`${open.w} 복사했어요. 지피티에 붙여 넣으세요.`)};$('gptweb').onclick=()=>copy(open.w);
+$('memo').oninput=()=>{open.memo=$('memo').value;save()};
+$('close').onclick=closeSheet;addEventListener('keydown',e=>e.key==='Escape'&&closeSheet());
+$('ok').onclick=()=>{open.ok=!open.ok;save();closeSheet()};
+$('unmark').onclick=()=>{const m=open;if(m.memo&&$('unmark').dataset.sure!==m.id){$('unmark').dataset.sure=m.id;$('unmark').textContent='메모도 지워요. 한 번 더';return}S.marks=S.marks.filter(x=>x!==m);save();closeSheet()};
+new MutationObserver(()=>{$('unmark').textContent='표시 지우기';delete $('unmark').dataset.sure}).observe($('sheet'),{attributes:true,attributeFilter:['hidden']});
+$('pick').onclick=()=>$('zip').click();$('zip').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importZip(f)};
+$('ep').onchange=()=>fillPo($('ep').value);
+$('go').onclick=async()=>{S.ep=$('ep').value;S.i=+$('po').value;S.done=null;save();await loadEp(S.ep);tab='follow';$('more').open=false;render(1)};
+$('save').onclick=async()=>{const f=new File([JSON.stringify(S)],`오늘의대본-백업-${today()}.json`,{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('load').onclick=()=>$('restore').click();
+$('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.marks)||!x.ep)throw 0;const have=new Set(S.marks.map(m=>m.id));S={...S,...x,marks:[...S.marks,...x.marks.filter(m=>!have.has(m.id))]};save();await boot();say('백업을 불러왔어요')}catch{say('이 파일은 백업 파일이 아니에요')}};
+// 자고 일어나 켜 둔 화면을 다시 봐도 다음 진도로 넘어간다
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&eps&&!open&&S.done&&S.done!==today()){await next();tab='follow';render(1)}});
+boot();
+}
+</script>
+</body>
+</html>

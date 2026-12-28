@@ -43,6 +43,7 @@ button.main,button[aria-pressed=true]{background:var(--on);color:var(--onink);bo
 <body>
 <main>
 <h1>발음 영상</h1>
+<p style="margin:-6px 0 16px"><a href="script/" style="color:var(--on);display:inline-block;padding:8px 0">오늘의 대본으로 가기</a></p>
 <form id="f">
 <label for="q">발음 기호를 붙여 넣으세요</label>
 <div class="row"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: ʊ"><button class="main">영상 찾기</button></div>
@@ -52,7 +53,7 @@ button.main,button[aria-pressed=true]{background:var(--on);color:var(--onink);bo
 <section id="stage" hidden>
 <p id="now"></p>
 <div class="frame" id="frame"></div>
-<div id="done" hidden><p>영상이 끝났어요. 이제 지피티가 준 단어 15개를 소리 내어 읽어요.</p><button class="main" id="again">영상 다시 보기</button></div>
+<div id="done" hidden><p>영상이 끝났어요. 이제 지피티가 준 단어 15개를 소리 내어 읽어요.</p><button class="main" id="again">영상 다시 보기</button> <a href="script/" style="color:var(--on);display:inline-block;padding:14px 8px">오늘의 대본으로 돌아가기</a></div>
 </section>
 <h2>모음</h2><div class="grid" id="v"></div>
 <h2>자음</h2><div class="grid" id="c"></div>
