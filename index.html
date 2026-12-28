@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4ef">
+<title>발음 영상</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f4ef;--ink:#23221f;--sub:#67635a;--line:#d9d4c8;--card:#fff;--on:#1f5c4d;--onink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#191a18;--ink:#efede6;--sub:#aaa598;--line:#3a3b37;--card:#242522;--on:#8fd0bd;--onink:#10231e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:0 0 14px}
+h2{font-size:16px;margin:28px 0 10px;color:var(--sub);font-weight:600}
+label{display:block;margin-bottom:6px;color:var(--sub);font-size:15px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;height:52px;padding:0 14px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:52px;padding:6px 14px}
+button.main,button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#found{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#msg{margin:10px 0 0;color:var(--sub);font-size:15px}
+#msg:empty{display:none}
+#stage{margin-top:20px;scroll-margin-top:12px}
+#stage[hidden]{display:none}
+#now{font-size:19px;font-weight:600;margin:0 0 10px}
+.frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.frame iframe,.frame>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+#done{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+#done p{margin:0 0 12px}
+#done[hidden],.frame[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.s{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;min-height:64px}
+.s b{font-size:22px;font-weight:600}.s span{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+<h1>발음 영상</h1>
+<form id="f">
+<label for="q">발음 기호를 붙여 넣으세요</label>
+<div class="row"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: ʊ"><button class="main">영상 찾기</button></div>
+</form>
+<div id="found"></div>
+<p id="msg" role="status"></p>
+<section id="stage" hidden>
+<p id="now"></p>
+<div class="frame" id="frame"></div>
+<div id="done" hidden><p>영상이 끝났어요. 이제 지피티가 준 단어 15개를 소리 내어 읽어요.</p><button class="main" id="again">영상 다시 보기</button></div>
+</section>
+<h2>모음</h2><div class="grid" id="v"></div>
+<h2>자음</h2><div class="grid" id="c"></div>
+</main>
+<script src="sounds.js"></script>
+<script>
+const $=i=>document.getElementById(i);let player=null,cur=null,ready=null;
+const norm=s=>{s=s.normalize('NFC').toLowerCase().replace(/[ˈˌ'’.\s/\[\]()|,·‿͡]/g,'');for(const[a,b]of ALIASES)s=s.split(a).join(b);return s};
+const keys=SOUNDS.map(s=>s.k).sort((a,b)=>b.length-a.length);
+function split(t){let s=norm(t),out=[],bad='';while(s){const k=keys.find(k=>s.startsWith(k));if(k){out.push(k);s=s.slice(k.length)}else{const ch=[...s][0];bad+=ch;s=s.slice(ch.length)}}return{out:[...new Set(out)],bad}}
+function btn(s){const b=document.createElement('button');b.type='button';b.className='s';b.dataset.k=s.k;b.setAttribute('aria-pressed',s.k===cur);b.innerHTML=`<b>${s.k}</b><span>${s.w}</span>`;b.onclick=()=>play(s.k);return b}
+SOUNDS.forEach(s=>$(s.t).append(btn(s)));
+function api(){return ready??=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const e=document.createElement('script');e.src='https://www.youtube.com/iframe_api';e.onerror=()=>{ready=null;no()};document.head.append(e)})}
+async function play(k){
+  const s=SOUNDS.find(x=>x.k===k);cur=k;
+  document.querySelectorAll('.s').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $('stage').hidden=false;$('done').hidden=true;$('frame').hidden=false;$('msg').textContent='';
+  $('now').textContent=`[${s.k}] ${s.w}의 소리`;
+  player?.destroy?.();player=null;$('frame').innerHTML='<div id="p"></div>';
+  $('stage').scrollIntoView({block:'start'});
+  try{await api()}catch{$('msg').textContent='영상을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';return}
+  if(cur!==k)return;
+  player=new YT.Player('p',{host:'https://www.youtube-nocookie.com',videoId:s.id,playerVars:{rel:0,playsinline:1,autoplay:1,cc_load_policy:1,cc_lang_pref:'ko',hl:'ko',origin:location.origin},events:{
+    onStateChange:e=>{if(e.data===0&&cur===k)finish()},
+    onError:()=>{if(cur===k)$('msg').textContent='이 영상은 지금 재생되지 않아요. 비서에게 알려 주세요.'}}});
+}
+function finish(){player?.destroy?.();player=null;$('frame').hidden=true;$('done').hidden=false}
+$('again').onclick=()=>play(cur);
+$('f').onsubmit=e=>{e.preventDefault();$('q').blur();const{out,bad}=split($('q').value);$('found').replaceChildren();$('msg').textContent='';
+  if(!out.length){$('msg').textContent=$('q').value.trim()?'맞는 발음 기호를 못 찾았어요. 아래에서 골라 주세요.':'발음 기호를 먼저 넣어 주세요.';return}
+  if(out.length===1&&!bad)return play(out[0]);
+  out.forEach(k=>$('found').append(btn(SOUNDS.find(s=>s.k===k))));
+  $('msg').textContent='연습할 소리를 하나 골라요.'+(bad?` (못 찾은 기호: ${bad})`:'')};
+// 지피티가 주는 링크(…/#ʊ)로 열면 그 소리를 바로 보여 준다
+function fromLink(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}if(!h)return;$('q').value=h;$('f').requestSubmit()}
+addEventListener('hashchange',fromLink);fromLink();
+</script>
+</body>
+</html>
