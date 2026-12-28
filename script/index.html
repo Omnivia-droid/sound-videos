@@ -63,6 +63,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}summary
 <li>아래 버튼으로 대본 묶음을 받아요. 2MB쯤 돼요.<br><a class="btn" id="getzip" href="https://www.friends-tv.org/transcripts.zip">대본 묶음 받기</a></li>
 <li>받은 파일 <b>transcripts.zip</b>을 골라요. 압축은 풀지 않아도 돼요.<br><button class="main" id="pick">받은 파일 고르기</button></li>
 </ol>
+<p class="guide">전에 대본을 넣었는데 이 화면이 또 나오면, 지피티 앱 안에서 열린 것일 수 있어요. 평소 쓰던 브라우저나 홈의 바로가기로 열면 대본과 표시한 단어가 그대로 있어요.</p>
 <p class="guide" id="setmsg" role="status">대본과 표시한 단어는 이 폰에만 저장돼요.</p>
 </section>
 <input type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed" hidden aria-label="대본 묶음 파일">
@@ -70,6 +71,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}summary
 <section id="app" hidden>
 <nav role="tablist"><button role="tab" id="t-follow">따라 하기</button><button role="tab" id="t-sound">발음 연습</button><button role="tab" id="t-words">안 되는 단어</button></nav>
 <div id="view"></div>
+<section id="twist" hidden></section>
 <details id="more"><summary>다른 화 고르기 · 백업</summary>
 <div class="two"><div><label for="ep">화</label><select id="ep"></select></div><div><label for="po">진도</label><select id="po"></select></div></div>
 <p></p><div class="row"><button id="go">이 진도로 가기</button></div>
@@ -88,14 +90,15 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}summary
 </div></div>
 <div id="msg" role="status"></div>
 <script src="parse.js"></script>
+<script src="twisters.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const GPT='chatgpt.com/g/g-p-6b31f791a27481918f9ca1062b9eea1f/project',WEB='https://'+GPT;
+const GPT='chatgpt.com/g/g-p-6b31f791a27481918f9ca1062b9eea1f/project',WEB='https://'+GPT,TT='chatgpt.com/g/g-p-6b31eed717b0819180ad9c2678966617/project';
 // 안드로이드는 앱을 지정해서 열고(앱이 없으면 웹), 아이폰은 같은 주소를 누르면 앱이 받는다
-const APP=/Android/i.test(navigator.userAgent)?`intent://${GPT}#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=${encodeURIComponent(WEB)};end`:WEB;
+const app=u=>/Android/i.test(navigator.userAgent)?`intent://${u}#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=${encodeURIComponent('https://'+u)};end`:'https://'+u,APP=app(GPT);
 const KEY='script.v1',REPS=5;
-let S={ep:'101',i:0,reps:{},para:{},done:null,marks:[]},eps=null,E=null,P=[],tab='follow',open=null,timer;
+let S={ep:'101',i:0,reps:{},para:{},done:null,marks:[],tt:{n:1,at:null}},eps=null,E=null,P=[],tab='follow',open=null,timer;
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{say('저장하지 못했어요. 브라우저의 비공개 모드를 꺼 주세요.')}};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
@@ -122,7 +125,7 @@ async function boot(){
   $('setup').hidden=!!eps;$('app').hidden=!eps;$('bar').hidden=!eps;if(!eps)return;
   if(!eps.some(x=>x.id===S.ep)){S.ep=eps[0].id;S.i=0}
   await loadEp(S.ep);S.i=Math.min(S.i,P.length-1);
-  if(S.done&&S.done!==today())await next();
+  if(S.done&&S.done!==today())await next();ttNext();
   $('ep').innerHTML=eps.map(x=>`<option value="${x.id}">${x.s}-${x.e} ${esc(x.title.replace(/^The (One|Last One)( with| where)?/i,m=>/last/i.test(m)?m:'').trim()||x.title)}</option>`).join('');
   render();
 }
@@ -145,7 +148,7 @@ function after(b,end,n){let e=b,c=0;while(e<end&&c<n){if(E.lines[e].k==='scene')
 function render(top){
   for(const t of['follow','sound','words'])$('t-'+t).setAttribute('aria-selected',t===tab);
   const v=$('view'),bar=$('bar').firstElementChild,r=P[S.i],left=S.marks.filter(m=>!m.ok).length;
-  $('t-words').textContent='안 되는 단어'+(left?` ${left}`:'');$('bar').hidden=tab==='words';
+  $('t-words').textContent='안 되는 단어'+(left?` ${left}`:'');$('bar').hidden=tab==='words';$('twist').hidden=tab==='follow';twist();
   if(tab==='follow'){
     const n=S.reps[pid()]||0;
     v.innerHTML=whereBox(r,'오늘 따라 할 진도')+`<p class="guide">그 장면을 틀고 들리는 대로 바로 따라 말해요. 발음이 이상한 단어는 눌러서 표시해요.</p>`+before(r[0],3)+`<div class="now" style="${E.lines[r[0]].k==='scene'?'border:0;padding:0':''}">${range(...r)}</div>`;
@@ -165,8 +168,20 @@ function render(top){
 async function fillPo(id,i=0){const x=id===S.ep?E:await tx('readonly',o=>o.get(id)),p=id===S.ep?P:Script.portions(x.lines);$('po').innerHTML=p.map((r,k)=>{const w=Script.where(x.lines,r);return`<option value="${k}">${k+1}번째, ${w.from}~${w.to}분쯤</option>`}).join('');$('po').value=i}
 function openSheet(m){open=m;$('sw').textContent=m.w;$('memo').value=m.memo||'';$('ok').textContent=m.ok?'아직 안 돼요':'이제 돼요';$('gpt').href=APP;$('gptweb').href=WEB;$('gptweb').hidden=APP===WEB;$('sheet').hidden=false;$('bar').hidden=true}
 function closeSheet(){if(!open)return;open=null;$('sheet').hidden=true;render()}
-function copy(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,99);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();navigator.clipboard?.writeText(t).catch(()=>{});return ok}
+function copy(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();navigator.clipboard?.writeText(t).catch(()=>{});return ok}
 
+// 표시한 단어가 든 문장 하나만 고른다 (단어 번호는 line()과 같은 방식으로 센다)
+function sentence(m){let c=0;for(const x of m.ctx.replace(/\([^)]*\)/g,' ').match(/[^.!?]+[.!?]*/g)||[]){c+=(x.match(/[A-Za-z][A-Za-z'’]*/g)||[]).length;if(c>m.n)return x.replace(/\s+/g,' ').trim()}return''}
+const ask=m=>[m.w,sentence(m)&&'문장: '+sentence(m),m.memo?.trim()&&'메모: '+m.memo.trim()].filter(Boolean).join('\n');
+// 오늘의 텅트위스터: 하루에 하나, 다음 날 열면 다음 번호
+function ttNext(){if(S.tt.at&&S.tt.at!==today()){S.tt={n:Math.min(100,S.tt.n+1),at:null};save()}}
+function twist(){const n=S.tt.n,did=S.tt.at===today();
+  $('twist').innerHTML=`<h2>오늘의 텅트위스터</h2><div class="row" style="margin-bottom:10px"><select id="ttn" aria-label="텅트위스터 번호" style="width:auto">${TWISTERS.map((_,i)=>`<option value="${i+1}"${i+1===n?' selected':''}>${i+1}일차</option>`).join('')}</select><span class="guide" style="margin:0">조심할 소리를 누르면 영상이 나와요.</span></div>
+<div class="row" style="margin-bottom:10px">${TWISTERS[n-1].map(k=>`<a class="btn" lang="en" style="min-width:56px;font-size:20px" href="../#${encodeURIComponent(k)}">${k}</a>`).join('')}</div>
+<a class="btn main" id="ttgo" style="width:100%" href="${app(TT)}">${n}일차 복사하고 지피티 열기</a>
+<div class="row" style="margin-top:8px"><button id="ttdid" aria-pressed="${did}">${did?'오늘 했어요. 취소하기':'오늘 텅트위스터 했어요'}</button><a class="link" href="../">발음 영상 모두 보기</a></div>`}
+$('twist').onclick=e=>{const b=e.target.closest('#ttgo,#ttdid')?.id;if(b==='ttgo'){copy(S.tt.n+'일차');say(`${S.tt.n}일차 복사했어요. 지피티에 붙여 넣으세요.`)}if(b==='ttdid'){S.tt.at=S.tt.at===today()?null:today();save();twist()}};
+$('twist').onchange=e=>{if(e.target.id==='ttn'){S.tt={n:+e.target.value,at:null};save();twist()}};
 $('view').onclick=async e=>{
   const t=e.target.closest('.w,button');if(!t)return;const d=t.dataset;
   if(t.classList.contains('w')){const l=+d.l,n=+d.n;let m=markAt(l,n);
@@ -184,7 +199,7 @@ $('bar').onclick=async e=>{const b=e.target.closest('button')?.id,k=pid();if(!b)
   if(b==='more1'){if(!await next())return say('마지막 화까지 다 했어요');tab='follow'}
   save();render(b==='tosound'||b==='more1'||b==='rep')};
 for(const t of['follow','sound','words'])$('t-'+t).onclick=()=>{tab=t;render(1)};
-$('gpt').onclick=()=>{copy(open.w);say(`${open.w} 복사했어요. 지피티에 붙여 넣으세요.`)};$('gptweb').onclick=()=>copy(open.w);
+$('gpt').onclick=()=>{copy(ask(open));say(`${open.w}와 문장을 복사했어요. 지피티에 붙여 넣으세요.`)};$('gptweb').onclick=()=>copy(ask(open));
 $('memo').oninput=()=>{open.memo=$('memo').value;save()};
 $('close').onclick=closeSheet;addEventListener('keydown',e=>e.key==='Escape'&&closeSheet());
 $('ok').onclick=()=>{open.ok=!open.ok;save();closeSheet()};
@@ -197,7 +212,7 @@ $('save').onclick=async()=>{const f=new File([JSON.stringify(S)],`오늘의대�
 $('load').onclick=()=>$('restore').click();
 $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.marks)||!x.ep)throw 0;const have=new Set(S.marks.map(m=>m.id));S={...S,...x,marks:[...S.marks,...x.marks.filter(m=>!have.has(m.id))]};save();await boot();say('백업을 불러왔어요')}catch{say('이 파일은 백업 파일이 아니에요')}};
 // 자고 일어나 켜 둔 화면을 다시 봐도 다음 진도로 넘어간다
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&eps&&!open&&S.done&&S.done!==today()){await next();tab='follow';render(1)}});
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!eps||open)return;const t=S.tt.n;ttNext();if(S.done&&S.done!==today()){await next();tab='follow';render(1)}else if(t!==S.tt.n)render()});
 boot();
 }
 </script>

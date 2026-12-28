@@ -1,0 +1,2 @@
+// 텅트위스터 100일: 일차 순서대로 조심할 소리 (문장은 지피티 프로젝트가 보여 준다)
+const TWISTERS="s ʃ|ʃ s tʃ|θ ɹ|i|s ʃ|b z|ɹ l w|m|g ɹ|h|ɾ d|s n i|f l|l ɹ|f l ɹ|m ʌ|d ɔ|æ n|t|l|ð z|ɹ b|s l n|ʃ s|θ ɹ f|ɹ l j|ɹ l ð|ɔɪ oʊ|j n|l g ɹ|ɹ l|ɛ ð w|ʃ w|s ɹ|w|f|ʃ l n|θ|θ s|k tʃ|ɹ|t θ|s ŋ|b ɹ l|t ɹ θ|s l|f ɹ l|h ɹ|g ɹ i|ʃ tʃ z|k l|k l ɹ|k æ ə|ʊ oʊ|g ɹ|ʃ s tʃ|w s tʃ|m n|s n m|ɹ b|ɹ|s ʃ|s l w|ɹ w|θ ɹ f|t ɹ θ|h|ɔɪ n z|æ ʌ ɛ|oʊ z|f p u|l n aɪ|z|s f|ʃ l dʒ|s ʃ|s ʃ|n j|w tʃ|s w tʃ|θ ð|θ|ɹ w|w ʃ|p k|t ɹ ʌ|z w|w|n ɾ ŋ|ʃ tʃ s|s w|d g ʌ ɪ|f ʃ tʃ|t ɹ θ|f l v|g ɹ z|s θ z|ɹ s ʃ tʃ|w ʃ tʃ|p".split('|').map(x=>x.split(' '));
